@@ -1,0 +1,26 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Données volumineuses
+Churn_Modelling.csv
+data/
+datasets/
+
+# Modèles générés
+*.joblib
+*.pkl
+
+# Configuration sensible
+.env
+.env.*
+!.env.example
+
+# Fichiers système
+.DS_Store

@@ -1,0 +1,94 @@
+name: mlops-project
+prefect-version: 3.9.5
+
+build: null
+push: null
+
+pull:
+  - prefect.deployments.steps.set_working_directory:
+      directory: /root/ml_project
+
+deployments:
+
+  # 1. ALL : chaque jour à 02h00
+  - name: all-nightly
+    entrypoint: pipeline_prefect.py:all_flow
+    description: Pipeline complet quotidien
+    tags: [mlops, all]
+    schedule:
+      cron: "0 2 * * *"
+      timezone: Africa/Tunis
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 2. TRAIN : chaque lundi à 03h00
+  - name: train-weekly
+    entrypoint: pipeline_prefect.py:train_flow
+    description: Entrainement hebdomadaire du modèle
+    tags: [mlops, train]
+    schedule:
+      cron: "0 3 * * 1"
+      timezone: Africa/Tunis
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 3. EVALUATE : lancement manuel
+  - name: evaluate-manual
+    entrypoint: pipeline_prefect.py:evaluate_flow
+    description: Evaluation manuelle du modèle
+    tags: [mlops, evaluate]
+    schedule: null
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 4. PREDICT : chaque heure
+  - name: predict-hourly
+    entrypoint: pipeline_prefect.py:predict_flow
+    description: Predictions automatiques chaque heure
+    tags: [mlops, predict]
+    schedule:
+      cron: "0 * * * *"
+      timezone: Africa/Tunis
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 5. INSTALL : lancement manuel
+  - name: install-manual
+    entrypoint: pipeline_prefect.py:install_flow
+    description: Installation des dependances
+    tags: [mlops, install]
+    schedule: null
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 6. CLEAN : lancement manuel
+  - name: clean-manual
+    entrypoint: pipeline_prefect.py:clean_flow
+    description: Nettoyage des fichiers temporaires
+    tags: [mlops, clean]
+    schedule: null
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}
+
+  # 7. CODE : lancement manuel
+  - name: code-manual
+    entrypoint: pipeline_prefect.py:code_flow
+    description: Mise a jour du code depuis GitHub
+    tags: [mlops, code]
+    schedule: null
+    work_pool:
+      name: mlops-pool
+      work_queue_name: default
+      job_variables: {}

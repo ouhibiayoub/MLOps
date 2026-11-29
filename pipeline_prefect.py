@@ -3,6 +3,7 @@ import argparse
 import subprocess
 import sys
 import shutil
+
 from pathlib import Path
 
 from prefect import flow, task
@@ -15,7 +16,23 @@ from model_pipeline import (
     load_model
 )
 
+# ==========================================
+# TASK : Récupération du code GitHub
+# ==========================================
 
+@task(name="update-project-code")
+def update_project_code_task():
+    """Récupère la dernière version du projet depuis GitHub."""
+
+    result = subprocess.run(
+        ["git", "pull", "--ff-only", "origin", "main"],
+        capture_output=True,
+        text=True,
+        check=True
+    )
+
+    print(result.stdout)
+    print("Project code updated successfully.")
 # ==========================================
 # TASK 1 : Installation des dépendances
 # ==========================================
@@ -137,7 +154,9 @@ def clean_project_task():
 
 @flow(name="all")
 def all_flow():
-    """Prépare, entraîne, sauvegarde et évalue le modèle."""
+    """Récupère le code, prépare, entraîne, sauvegarde et évalue."""
+
+    update_project_code_task()
 
     x_train, x_test, y_train, y_test = prepare_data_task()
 
@@ -148,7 +167,6 @@ def all_flow():
     accuracy = evaluate_model_task(model, x_test, y_test)
 
     return accuracy
-
 
 # ==========================================
 # FLOW 2 : TRAIN
@@ -221,7 +239,14 @@ def clean_flow():
     """Nettoie les fichiers temporaires du projet."""
 
     clean_project_task()
+# ==========================================
+# FLOW 7 : CODE
+# ==========================================
 
+@flow(name="code")
+def code_flow():
+    """Met à jour le code depuis GitHub."""
+    update_project_code_task()
 
 # ==========================================
 # PROGRAMME PRINCIPAL
@@ -242,7 +267,8 @@ def main():
             "evaluate",
             "predict",
             "install",
-            "clean"
+            "clean",
+            "code"
         ],
         required=True,
         help="Choose the flow to execute"
@@ -268,8 +294,10 @@ def main():
     elif args.flow == "clean":
         clean_flow()
 
+    elif args.flow == "code":
+        code_flow()
+
 
 if __name__ == "__main__":
     main()
 
-import argparse

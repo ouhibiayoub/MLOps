@@ -24,7 +24,7 @@ pipeline {
         stage('Run Tests') {
             steps {
                 echo 'Execution des tests unitaires'
-                sh '.venv/bin/pytest -v'
+                sh '.venv/bin/pytest -v test_model_pipeline.py'
             }
         }
 

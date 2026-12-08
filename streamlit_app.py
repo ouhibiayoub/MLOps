@@ -1,8 +1,9 @@
 import streamlit as st
 import requests
 
-# Adresse de l'API FastAPI
-API_URL = "http://127.0.0.1:8001"
+# Adresse de l'API FastAPI (configurable avec Docker)
+import os
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8001")
 
 # Configuration de la page
 st.set_page_config(

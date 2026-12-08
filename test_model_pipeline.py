@@ -5,7 +5,7 @@ import pytest
 import model_pipeline as mp
 
 from sklearn.ensemble import RandomForestClassifier
-
+from sklearn.preprocessing import StandardScaler
 
 # =====================================
 # FIXTURE : Dataset de test
@@ -183,13 +183,17 @@ def test_predict_normal(monkeypatch):
     """Cas normal : prédiction réussie."""
 
     model = RandomForestClassifier(n_estimators=10)
-    model.fit(np.random.rand(20, 3), [0, 1] * 10)
+    X = np.random.rand(20, 3)
+    model.fit(X, [0, 1] * 10)
+
+    scaler = StandardScaler()
+    scaler.fit(X)
 
     monkeypatch.setattr(mp, "load_model", lambda: model)
 
     features = np.random.rand(5, 3)
 
-    predictions = mp.predict(features)
+    predictions = mp.predict(features, scaler=scaler)
 
     assert len(predictions) == 5
     assert set(predictions).issubset({0, 1})
@@ -199,9 +203,13 @@ def test_predict_empty_data(monkeypatch):
     """Cas limite : prédiction avec données vides."""
 
     model = RandomForestClassifier(n_estimators=10)
-    model.fit(np.random.rand(20, 3), [0, 1] * 10)
+    X = np.random.rand(20, 3)
+    model.fit(X, [0, 1] * 10)
+
+    scaler = StandardScaler()
+    scaler.fit(X)
 
     monkeypatch.setattr(mp, "load_model", lambda: model)
 
     with pytest.raises(ValueError):
-        mp.predict(np.empty((0, 3)))
+        mp.predict(np.empty((0, 3)), scaler=scaler)

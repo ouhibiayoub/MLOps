@@ -1,0 +1,24 @@
+
+# Image Python officielle
+FROM python:3.12-slim
+
+# Répertoire de travail
+WORKDIR /app
+
+# Copier les dépendances
+COPY requirements-api.txt .
+
+# Installer les dépendances
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+# Copier les fichiers de l'API et du modèle
+COPY app.py .
+COPY model_pipeline.py .
+COPY model.joblib .
+COPY scaler.joblib .
+
+# Port de l'API
+EXPOSE 8001
+
+# Démarrer FastAPI
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8001"]

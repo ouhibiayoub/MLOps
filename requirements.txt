@@ -9,3 +9,7 @@ uvicorn
 joblib
 prefect
 pytest
+fastapi==0.150.0
+uvicorn==0.55.0
+streamlit==1.68.0
+requests==2.34.2

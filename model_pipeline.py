@@ -93,11 +93,26 @@ def load_model(model_path='model.joblib'):
     return model
 
 
-def predict(features):
+def predict(features, model=None, scaler=None):
     """
     Effectue des prédictions avec le modèle sauvegardé.
+    Les données sont normalisées avec le scaler utilisé à l'entraînement.
     """
-    model = load_model()
-    prediction = model.predict(features)
+
+    if model is None:
+        model = load_model()
+
+    if scaler is None:
+        scaler = joblib.load('scaler.joblib')
+
+    # Vérifier et respecter l'ordre des caractéristiques
+    if isinstance(features, pd.DataFrame):
+        features = features[scaler.feature_names_in_]
+
+    # Normaliser les données
+    features_scaled = scaler.transform(features)
+
+    # Effectuer la prédiction
+    prediction = model.predict(features_scaled)
 
     return prediction

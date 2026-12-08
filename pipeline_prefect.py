@@ -147,6 +147,28 @@ def clean_project_task():
 
     print("Project cleanup completed.")
 
+# ==========================================
+# TASK 9 : Lancement de l'API FastAPI
+# ==========================================
+
+@task(name="start-fastapi")
+def start_api_task():
+    """Lance le serveur FastAPI avec Uvicorn."""
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8001"
+        ],
+        check=True
+    )
 
 # ==========================================
 # FLOW 1 : ALL
@@ -249,6 +271,15 @@ def code_flow():
     update_project_code_task()
 
 # ==========================================
+# FLOW 8 : API
+# ==========================================
+
+@flow(name="api")
+def api_flow():
+    """Lance le serveur FastAPI."""
+    start_api_task()
+
+# ==========================================
 # PROGRAMME PRINCIPAL
 # ==========================================
 
@@ -268,7 +299,8 @@ def main():
             "predict",
             "install",
             "clean",
-            "code"
+            "code",
+            "api"
         ],
         required=True,
         help="Choose the flow to execute"
@@ -296,6 +328,8 @@ def main():
 
     elif args.flow == "code":
         code_flow()
+    elif args.flow == "api":
+        api_flow()
 
 
 if __name__ == "__main__":
